@@ -1,4 +1,5 @@
 import { create } from "zustand";
+import { persist } from "zustand/middleware";
 import { POSTS, CONVOS, NOTIFS, FEED_LOOP_AUTHORS, FEED_LOOP_TEXTS, type Post, type Comment } from "./data";
 
 export interface Route { name: string; param?: string }
@@ -56,7 +57,7 @@ interface AquaState {
 let toastId = 0;
 let postSeq = 100;
 
-export const useAqua = create<AquaState>((set, get) => ({
+export const useAqua = create<AquaState>()(persist((set, get) => ({
   route: { name: "home" },
   history: [],
   navigate: (name, param) => {
@@ -168,6 +169,19 @@ export const useAqua = create<AquaState>((set, get) => ({
 
   createOpen: false,
   setCreateOpen: (v) => set({ createOpen: v }),
+}), {
+  name: "aqua-state",
+  version: 1,
+  partialize: (s) => ({
+    liked: s.liked,
+    bookmarked: s.bookmarked,
+    reposted: s.reposted,
+    pollVotes: s.pollVotes,
+    following: s.following,
+    cart: s.cart,
+    reduceGlass: s.reduceGlass,
+    reduceMotion: s.reduceMotion,
+  }),
 }));
 
 /* infinite scroll generator — rotates authors/texts so the feed never ends */

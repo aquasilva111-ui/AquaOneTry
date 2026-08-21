@@ -1,6 +1,7 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { AnimatePresence, motion } from "framer-motion";
 import { Icon } from "../icons";
-import { TOPICS, LIVES, ANALYTICS, BOOKS, ARTICLES, USERS } from "../data";
+import { TOPICS, LIVES, ANALYTICS, BOOKS, ARTICLES, USERS, TRACKS } from "../data";
 import { useAqua } from "../store";
 import { Avatar, Sparkline, AreaChart, fmt, Glass } from "./ui";
 
@@ -19,6 +20,19 @@ function Widget({ title, icon, action, onAction, children }: { title: string; ic
   );
 }
 
+const ACTIVITY_POOL: { icon: string; text: string }[] = [
+  { icon: "eye", text: "Lena read “Permissions are the product”" },
+  { icon: "heart", text: "Teo liked your reef survey post" },
+  { icon: "store", text: "Tide Bottle v2 sold · via Shopify" },
+  { icon: "users", text: "+14 followers from #oceandata" },
+  { icon: "wiki", text: "Priya cited your article · v11" },
+  { icon: "music", text: "“Low Tide Choir” received a $3 tip" },
+  { icon: "live", text: "Reef cam passed 1.2K viewers" },
+  { icon: "book", text: "The Salt Archive opened 212 times" },
+  { icon: "cart", text: "Signed edition restock · CTR 4.0%" },
+  { icon: "globe", text: "northcurrent.shop verified SSL" },
+];
+
 export function Widgets() {
   const { navigate, following, toggleFollow, toast } = useAqua();
   const [live, setLive] = useState(LIVES.slice(0, 2).map((l) => ({ ...l })));
@@ -28,6 +42,29 @@ export function Widgets() {
     const t = setInterval(() => {
       setLive((ls) => ls.map((l) => ({ ...l, viewers: Math.max(50, l.viewers + Math.floor(Math.random() * 41) - 14) })));
     }, 2600);
+    return () => clearInterval(t);
+  }, []);
+
+  /* now playing */
+  const [playing, setPlaying] = useState(true);
+  const [progress, setProgress] = useState(34);
+  useEffect(() => {
+    if (!playing) return;
+    const t = setInterval(() => setProgress((p) => (p >= 100 ? 0 : p + 0.55)), 400);
+    return () => clearInterval(t);
+  }, [playing]);
+
+  /* recent activity — the event graph, rotating */
+  const seq = useRef(3);
+  const [activity, setActivity] = useState(() => ACTIVITY_POOL.slice(0, 4).map((a, i) => ({ ...a, key: i })));
+  useEffect(() => {
+    const t = setInterval(() => {
+      setActivity((list) => {
+        seq.current += 1;
+        const next = ACTIVITY_POOL[seq.current % ACTIVITY_POOL.length];
+        return [{ ...next, key: seq.current }, ...list.slice(0, 3)];
+      });
+    }, 3200);
     return () => clearInterval(t);
   }, []);
 
@@ -98,28 +135,6 @@ export function Widgets() {
         </ul>
       </Widget>
 
-      {/* recent activity */}
-      <Widget title="Recent Activity" icon="clock" action="All" onAction={() => navigate("notifications")}>
-        <ul className="space-y-2.5">
-          {[
-            ["heart", "Teo liked your infrastructure notes", "18m", "#f43f5e"],
-            ["store", "Wix store synced 1,204 products", "1h", "#0096c7"],
-            ["users", "Lena Okafor started following you", "4h", "#0077b6"],
-            ["music", "“Low Tide Choir” passed 180K plays", "7h", "#48cae4"],
-          ].map(([ic, t, time, hue]) => (
-            <li key={t as string} className="flex items-start gap-2.5">
-              <span className="relative mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-full" style={{ background: `${hue}1f`, color: hue }}>
-                <Icon name={ic as string} size={13} />
-              </span>
-              <span className="min-w-0">
-                <span className="block text-[12.5px] font-semibold leading-snug text-ink-soft">{t}</span>
-                <span className="text-[10.5px] font-bold text-ink-faint">{time} ago</span>
-              </span>
-            </li>
-          ))}
-        </ul>
-      </Widget>
-
       {/* analytics preview */}
       <Widget title="Analytics Preview" icon="chart" action="Open" onAction={() => navigate("analytics")}>
         <div className="mb-1 flex items-baseline gap-2">
@@ -149,6 +164,53 @@ export function Widgets() {
               <span className="block text-[11px] text-ink-faint">{ARTICLES[4].author} · {ARTICLES[4].minutes} min read</span>
             </span>
           </button>
+        </div>
+      </Widget>
+
+      {/* recent activity — the event graph, live */}
+      <Widget title="Recent Activity" icon="clock" action="Analytics" onAction={() => navigate("analytics")}>
+        <ul className="space-y-2.5">
+          <AnimatePresence initial={false}>
+            {activity.map((a, i) => (
+              <motion.li
+                key={a.key} layout initial={{ opacity: 0, y: -12 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }}
+                transition={{ duration: 0.32, ease: [0.22, 1, 0.36, 1] }}
+                className="flex items-center gap-2.5"
+              >
+                <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-tide-100/80 text-tide-700"><Icon name={a.icon} size={14} /></span>
+                <span className="min-w-0 flex-1 truncate text-[12.5px] font-semibold text-ink-soft">{a.text}</span>
+                <span className="text-[10.5px] font-bold text-ink-faint">{i === 0 ? "now" : `${i * 2}m`}</span>
+              </motion.li>
+            ))}
+          </AnimatePresence>
+        </ul>
+      </Widget>
+
+      {/* now playing */}
+      <Widget title="Music" icon="music" action="Open" onAction={() => navigate("music")}>
+        <div className="glass-inset flex items-center gap-3 rounded-[16px] p-3">
+          <button
+            onClick={() => setPlaying(!playing)} aria-label={playing ? "Pause" : "Play"}
+            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-ocean-600 to-tide-500 text-white shadow-[0_6px_16px_rgba(0,119,182,0.4)] transition-transform active:scale-90"
+          >
+            <Icon name={playing ? "pause" : "play"} size={17} />
+          </button>
+          <div className="min-w-0 flex-1">
+            <p className="truncate text-[13px] font-bold text-ink">{TRACKS[0].title}</p>
+            <p className="truncate text-[11px] font-medium text-ink-faint">{TRACKS[0].artist}</p>
+            <div className="mt-1.5 h-1 w-full overflow-hidden rounded-full bg-ocean-200/60">
+              <div className="h-full rounded-full bg-gradient-to-r from-ocean-600 to-tide-500 transition-all duration-500 ease-linear" style={{ width: progress + "%" }} />
+            </div>
+          </div>
+          <div className="flex h-5 items-end gap-[2.5px]" aria-hidden="true">
+            {[0, 1, 2, 3].map((i) => (
+              <span
+                key={i}
+                className={"w-[3px] rounded-full bg-tide-500 " + (playing ? "eq-bar" : "")}
+                style={playing ? { height: 18, animationDelay: `${i * 0.12}s` } : { height: 5 + (i % 2) * 4 }}
+              />
+            ))}
+          </div>
         </div>
       </Widget>
 

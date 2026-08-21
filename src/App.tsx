@@ -64,10 +64,15 @@ function CurrentView() {
     case "stores": return <CommercePage section="stores" />;
     case "products": return <CommercePage section="products" />;
     case "orders": return <CommercePage section="orders" />;
+    case "customers": return <CommercePage section="orders" />;
     case "wallet": return <WalletPage />;
     case "monetization": return <MonetizationPage />;
     case "ads": return <AdsPage />;
+    case "campaigns": return <AdsPage />;
+    case "audiences": return <AdsPage />;
     case "analytics": return <AnalyticsPage />;
+    case "infrastructure": return <ConnectionsPage />;
+    case "developers": return <ConnectionsPage />;
     case "messages": return <MessagesPage />;
     case "notifications": return <NotificationsPage />;
     case "communities": return <CommunitiesPage />;
