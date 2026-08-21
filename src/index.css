@@ -1,0 +1,241 @@
+@import "tailwindcss";
+
+@theme {
+  --font-display: "Sora", "Instrument Sans", sans-serif;
+  --font-body: "Instrument Sans", sans-serif;
+
+  --color-ocean-50: #eef7fd;
+  --color-ocean-100: #d9edfa;
+  --color-ocean-200: #b7ddf4;
+  --color-ocean-300: #85c6ea;
+  --color-ocean-400: #4ba7db;
+  --color-ocean-500: #2188c6;
+  --color-ocean-600: #0077b6;
+  --color-ocean-700: #02639a;
+  --color-ocean-800: #05507d;
+  --color-ocean-900: #083f61;
+  --color-ocean-950: #062a42;
+
+  --color-tide-100: #caf0f8;
+  --color-tide-200: #ade4f2;
+  --color-tide-300: #90e0ef;
+  --color-tide-400: #48cae4;
+  --color-tide-500: #00b4d8;
+  --color-tide-600: #0096c7;
+  --color-tide-700: #0277a8;
+
+  --color-ink: #152a3e;
+  --color-ink-soft: #48617a;
+  --color-ink-faint: #7e93a9;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+}
+
+body {
+  font-family: var(--font-body);
+  color: var(--color-ink);
+  background: #ffffff;
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+
+::selection {
+  background: rgba(0, 180, 216, 0.22);
+}
+
+/* ---------- scrollbar ---------- */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(2, 99, 154, 0.18) transparent;
+}
+*::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+*::-webkit-scrollbar-thumb {
+  background: rgba(2, 99, 154, 0.16);
+  border-radius: 999px;
+}
+*::-webkit-scrollbar-thumb:hover {
+  background: rgba(2, 99, 154, 0.3);
+}
+
+/* ---------- the glass system ---------- */
+.glass {
+  background: rgba(255, 255, 255, 0.18);
+  -webkit-backdrop-filter: blur(25px) saturate(170%);
+  backdrop-filter: blur(25px) saturate(170%);
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  box-shadow:
+    0 12px 40px rgba(2, 32, 71, 0.08),
+    0 0 0 1px rgba(2, 99, 154, 0.06),
+    inset 0 1px 0 rgba(255, 255, 255, 0.6);
+  border-radius: 24px;
+}
+.glass-deep {
+  background: rgba(255, 255, 255, 0.62);
+  -webkit-backdrop-filter: blur(32px) saturate(180%);
+  backdrop-filter: blur(32px) saturate(180%);
+  border: 1px solid rgba(255, 255, 255, 0.55);
+  box-shadow:
+    0 18px 50px rgba(2, 32, 71, 0.14),
+    inset 0 1px 0 rgba(255, 255, 255, 0.75);
+  border-radius: 24px;
+}
+.glass-ghost {
+  background: rgba(255, 255, 255, 0.34);
+  -webkit-backdrop-filter: blur(18px) saturate(150%);
+  backdrop-filter: blur(18px) saturate(150%);
+  border: 1px solid rgba(255, 255, 255, 0.5);
+  box-shadow: 0 6px 20px rgba(2, 32, 71, 0.06);
+}
+.glass-inset {
+  background: rgba(214, 238, 251, 0.28);
+  border: 1px solid rgba(255, 255, 255, 0.6);
+  box-shadow: inset 0 1px 4px rgba(2, 32, 71, 0.05);
+}
+.hairline {
+  border: 1px solid rgba(2, 99, 154, 0.1);
+}
+
+body[data-reduce-glass="true"] .glass,
+body[data-reduce-glass="true"] .glass-deep,
+body[data-reduce-glass="true"] .glass-ghost {
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  background: rgba(255, 255, 255, 0.92);
+  border-color: rgba(2, 99, 154, 0.14);
+}
+
+/* ---------- ambient ocean ---------- */
+.aqua-ambient {
+  position: fixed;
+  inset: 0;
+  z-index: -10;
+  overflow: hidden;
+  background: #ffffff;
+  pointer-events: none;
+}
+.aqua-wash {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(70px);
+  opacity: 0.5;
+  will-change: transform;
+}
+.wash-a {
+  width: 52vw;
+  height: 52vw;
+  top: -18vw;
+  right: -12vw;
+  background: radial-gradient(circle at 40% 40%, rgba(144, 224, 239, 0.55), rgba(144, 224, 239, 0) 70%);
+  animation: drift-a 44s ease-in-out infinite alternate;
+}
+.wash-b {
+  width: 46vw;
+  height: 46vw;
+  bottom: -20vw;
+  left: -14vw;
+  background: radial-gradient(circle at 60% 60%, rgba(0, 180, 216, 0.3), rgba(0, 180, 216, 0) 70%);
+  animation: drift-b 56s ease-in-out infinite alternate;
+}
+.wash-c {
+  width: 30vw;
+  height: 30vw;
+  top: 34%;
+  left: 26%;
+  background: radial-gradient(circle, rgba(33, 136, 198, 0.16), rgba(33, 136, 198, 0) 70%);
+  animation: drift-a 38s ease-in-out infinite alternate-reverse;
+}
+@keyframes drift-a {
+  from { transform: translate3d(0, 0, 0) scale(1); }
+  to { transform: translate3d(-6vw, 5vw, 0) scale(1.12); }
+}
+@keyframes drift-b {
+  from { transform: translate3d(0, 0, 0) scale(1.05); }
+  to { transform: translate3d(7vw, -4vw, 0) scale(0.95); }
+}
+
+.aqua-bubble {
+  position: absolute;
+  bottom: -6vh;
+  border-radius: 50%;
+  background: radial-gradient(circle at 32% 30%, rgba(255, 255, 255, 0.9), rgba(144, 224, 239, 0.35) 60%, rgba(0, 150, 199, 0.12));
+  border: 1px solid rgba(255, 255, 255, 0.5);
+  animation: bubble-rise linear infinite;
+  opacity: 0;
+}
+@keyframes bubble-rise {
+  0% { transform: translateY(0) translateX(0); opacity: 0; }
+  8% { opacity: 0.5; }
+  85% { opacity: 0.35; }
+  100% { transform: translateY(-112vh) translateX(4vw); opacity: 0; }
+}
+body[data-reduce-motion="true"] .aqua-bubble,
+body[data-reduce-motion="true"] .aqua-wash {
+  animation: none;
+}
+body[data-reduce-motion="true"] * {
+  animation-duration: 0.001s !important;
+  transition-duration: 0.05s !important;
+}
+
+/* ---------- living bits ---------- */
+@keyframes pulse-dot {
+  0%, 100% { transform: scale(1); opacity: 1; }
+  50% { transform: scale(1.6); opacity: 0.35; }
+}
+.pulse-dot::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 999px;
+  background: inherit;
+  animation: pulse-dot 1.6s ease-in-out infinite;
+}
+
+@keyframes shimmer-x {
+  from { background-position: -400px 0; }
+  to { background-position: 400px 0; }
+}
+.shimmer {
+  background: linear-gradient(90deg, rgba(183, 221, 244, 0.18) 25%, rgba(183, 221, 244, 0.42) 50%, rgba(183, 221, 244, 0.18) 75%);
+  background-size: 800px 100%;
+  animation: shimmer-x 1.4s linear infinite;
+}
+
+@keyframes eq {
+  0%, 100% { transform: scaleY(0.3); }
+  50% { transform: scaleY(1); }
+}
+.eq-bar {
+  transform-origin: bottom;
+  animation: eq 0.9s ease-in-out infinite;
+}
+
+@keyframes spin-slow {
+  to { transform: rotate(360deg); }
+}
+.spin-slow { animation: spin-slow 1s linear infinite; }
+
+@keyframes float-y {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-8px); }
+}
+.float-y { animation: float-y 5s ease-in-out infinite; }
+
+.no-scrollbar::-webkit-scrollbar { display: none; }
+.no-scrollbar { scrollbar-width: none; }
+
+.text-balance { text-wrap: balance; }
+
+input, textarea, button { font-family: inherit; }
+:focus-visible {
+  outline: 2px solid rgba(0, 150, 199, 0.65);
+  outline-offset: 2px;
+  border-radius: 8px;
+}
