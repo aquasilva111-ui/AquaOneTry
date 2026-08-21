@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import React, { useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Icon } from "./icons";
 import { useAqua } from "./store";
@@ -124,6 +124,49 @@ function MobileNav() {
   );
 }
 
+/* ---------- error boundary — a crash shows a glass card, never a blank page ---------- */
+class Boundary extends React.Component<{ children: React.ReactNode }, { err: Error | null }> {
+  state = { err: null as Error | null };
+  static getDerivedStateFromError(err: Error) {
+    return { err };
+  }
+  render() {
+    if (this.state.err) {
+      return (
+        <div className="flex min-h-screen items-center justify-center p-6">
+          <div className="glass-deep w-full max-w-md p-8 text-center">
+            <span className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-gradient-to-br from-ocean-600 to-tide-500 text-white shadow-[0_10px_30px_rgba(0,119,182,0.4)]">
+              <Icon name="drop" size={26} />
+            </span>
+            <h1 className="mt-4 font-display text-[20px] font-bold text-ink">A wave hit the hull</h1>
+            <p className="mt-1.5 text-[13.5px] font-medium text-ink-soft">
+              Something broke while rendering AQUA. Reload to get back on board.
+            </p>
+            <p className="mt-3 break-words rounded-[12px] bg-ocean-100/50 px-3 py-2 text-left text-[11px] font-semibold text-ocean-800">
+              {String(this.state.err)}
+            </p>
+            <div className="mt-5 flex justify-center gap-2">
+              <button
+                onClick={() => window.location.reload()}
+                className="h-10 rounded-full bg-gradient-to-r from-ocean-600 to-tide-500 px-6 text-[13.5px] font-bold text-white shadow-[0_8px_24px_rgba(0,119,182,0.4)] transition-all hover:brightness-110 active:scale-95"
+              >
+                Reload AQUA
+              </button>
+              <button
+                onClick={() => this.setState({ err: null })}
+                className="h-10 rounded-full bg-ocean-100/70 px-5 text-[13.5px] font-bold text-ocean-800 transition-all hover:bg-ocean-100 active:scale-95"
+              >
+                Try again
+              </button>
+            </div>
+          </div>
+        </div>
+      );
+    }
+    return this.props.children;
+  }
+}
+
 /* ---------- shell ---------- */
 export default function App() {
   const route = useAqua((s) => s.route);
@@ -151,6 +194,7 @@ export default function App() {
   }, []);
 
   return (
+    <Boundary>
     <div className="min-h-full">
       <Ambient />
       <Header />
@@ -176,5 +220,6 @@ export default function App() {
       <CreateModal />
       <Toasts />
     </div>
+    </Boundary>
   );
 }
