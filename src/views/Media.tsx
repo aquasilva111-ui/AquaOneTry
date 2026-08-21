@@ -1,14 +1,15 @@
 import { useEffect, useState } from "react";
-import { motion, AnimatePresence } from "framer-motion";
+import { motion } from "framer-motion";
 import { Icon } from "../icons";
 import { useAqua } from "../store";
 import { PHOTOS, VIDEOS, MOVIES, TRACKS, LIVES, PRODUCTS } from "../data";
-import { Glass, Btn, Chip, PageHead, Modal, fmt, Avatar } from "../components/ui";
+import { Glass, Btn, Chip, PageHead, Modal, fmt } from "../components/ui";
 
 const ease = [0.22, 1, 0.36, 1] as const;
 
 /* ---------- photos ---------- */
 export function PhotosPage() {
+  const { toast } = useAqua();
   const [open, setOpen] = useState<string | null>(null);
   const photo = PHOTOS.find((p) => p.id === open);
   return (
@@ -40,8 +41,8 @@ export function PhotosPage() {
             <div className="mt-4 flex items-center justify-between">
               <div><p className="font-display text-[16px] font-bold text-ink">{photo.title}</p><p className="text-[12.5px] font-medium text-ink-faint">by {photo.by}</p></div>
               <div className="flex gap-2">
-                <Btn size="sm" variant="soft" icon="heart">128</Btn>
-                <Btn size="sm" variant="soft" icon="bookmark" onClick={() => {}}>Save</Btn>
+                <Btn size="sm" variant="soft" icon="heart" onClick={() => toast("Liked — saved to your taste graph", "heart")}>128</Btn>
+                <Btn size="sm" variant="soft" icon="bookmark" onClick={() => toast("Saved to bookmarks", "bookmark")}>Save</Btn>
               </div>
             </div>
           </div>
@@ -289,6 +290,4 @@ export function MarketplacePage() {
   );
 }
 
-/* keep Avatar import used for future embeds */
-export const _mediaUtils = { Avatar };
-export const _anim = { AnimatePresence };
+

@@ -98,6 +98,28 @@ export function Widgets() {
         </ul>
       </Widget>
 
+      {/* recent activity */}
+      <Widget title="Recent Activity" icon="clock" action="All" onAction={() => navigate("notifications")}>
+        <ul className="space-y-2.5">
+          {[
+            ["heart", "Teo liked your infrastructure notes", "18m", "#f43f5e"],
+            ["store", "Wix store synced 1,204 products", "1h", "#0096c7"],
+            ["users", "Lena Okafor started following you", "4h", "#0077b6"],
+            ["music", "“Low Tide Choir” passed 180K plays", "7h", "#48cae4"],
+          ].map(([ic, t, time, hue]) => (
+            <li key={t as string} className="flex items-start gap-2.5">
+              <span className="relative mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-full" style={{ background: `${hue}1f`, color: hue }}>
+                <Icon name={ic as string} size={13} />
+              </span>
+              <span className="min-w-0">
+                <span className="block text-[12.5px] font-semibold leading-snug text-ink-soft">{t}</span>
+                <span className="text-[10.5px] font-bold text-ink-faint">{time} ago</span>
+              </span>
+            </li>
+          ))}
+        </ul>
+      </Widget>
+
       {/* analytics preview */}
       <Widget title="Analytics Preview" icon="chart" action="Open" onAction={() => navigate("analytics")}>
         <div className="mb-1 flex items-baseline gap-2">

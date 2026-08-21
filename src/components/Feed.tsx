@@ -212,12 +212,13 @@ function LiveEmbed({ live }: { live: NonNullable<Post["live"]> }) {
 /* ================= post card ================= */
 export function PostCard({ post, index = 0 }: { post: Post; index?: number }) {
   const { liked, bookmarked, reposted, toggleLike, toggleBookmark, toggleRepost, addToCart, toast, navigate } = useAqua();
+  const myCommentCount = useAqua((s) => s.myComments[post.id]?.length ?? 0);
   const [showComments, setShowComments] = useState(false);
   const author = userById(post.author);
   const isLiked = !!liked[post.id];
   const isBm = !!bookmarked[post.id];
   const isRp = !!reposted[post.id];
-  const commentCount = post.comments.length + (useAqua.getState().myComments[post.id]?.length ?? 0);
+  const commentCount = post.comments.length + myCommentCount;
 
   const share = () => {
     try { navigator.clipboard?.writeText(`https://aqua.social/${author.handle}/status/${post.id}`); } catch { /* clipboard unavailable */ }
